@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Przeglądarka PHP</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #1e1e1e; /* Ciemne tło, dobre dla oczu */
+            color: #ffffff;
+        }
+
+        /* Styl menu z przyciskami */
+        #menu {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background-color: #333;
+            padding: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            justify-content: center;
+            box-shadow: 0 2px 5px black;
+            z-index: 100;
+        }
+
+        button {
+            padding: 10px 15px;
+            font-size: 14px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:active {
+            background-color: #0056b3;
+        }
+
+        /* Styl obszaru z kodem */
+        #kontener-kodu {
+            margin-top: 80px; /* Miejsce na menu */
+            padding: 10px;
+        }
+
+        .plik {
+            display: none; /* Domyślnie ukrywamy wszystko */
+            background-color: #2d2d2d;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #444;
+            white-space: pre-wrap; /* To sprawia, że kod zawija się wierszami */
+            word-break: break-all;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #4CAF50;
+            font-size: 16px;
+            border-bottom: 1px solid #555;
+            padding-bottom: 5px;
+        }
+
+        /* Kolory składni (proste kolorowanie) */
+        .tag { color: #569cd6; }
+        .zmienna { color: #9cdcfe; }
+        .string { color: #ce9178; }
+    </style>
+</head>
+<body>
+
+    <div id="menu">
+        <button onclick="pokaz('index')">index</button>
+        <button onclick="pokaz('login')">login</button>
+        <button onclick="pokaz('logout')">logout</button>
+        <button onclick="pokaz('register')">register</button>
+        <button onclick="pokaz('rejestracja')">rejestracja</button>
+        <button onclick="pokaz('zarezerwuj')">zarezerwuj</button>
+        <button onclick="pokaz('miejsce')">miejsce</button>
+    </div>
+
+    <div id="kontener-kodu">
+        <div id="start" style="text-align: center; padding: 20px;">
+            <h3>Wybierz plik z menu u góry, aby zobaczyć kod.</h3>
+        </div>
+
+        <div id="index" class="plik">
+            <h2>index.php</h2>
+&lt;?php
+session_start();
+?&gt;
+
+&lt;!DOCTYPE html&gt;
+&lt;html lang="pl"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;Strona Główna&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;h1&gt;Zaloguj się żeby zarezerwować miejscę&lt;/h1&gt;
+    &lt;form action="login.php" method="post"&gt;
+        &lt;label for="login"&gt;Login:&lt;/label&gt;
+        &lt;input type="text" id="login" name="login"&gt;
+        &lt;br&gt;&lt;br&gt;
+        &lt;label for="haslo"&gt;Hasło:&lt;/label&gt;
+        &lt;input type="password" id="haslo" name="haslo"&gt;
+        &lt;br&gt;&lt;br&gt;
+        &lt;input type="submit" value="Zaloguj się"&gt;
+    &lt;/form&gt;
+    &lt;?php
+if (isset($_SESSION['blad'])) {
+    echo '&lt;div style="color:red"&gt;' . $_SESSION['blad'] . '&lt;/div&gt;';
+    unset($_SESSION['blad']);
+}
+
+if (isset($_SESSION['sukces'])) {
+    echo '&lt;div style="color:green"&gt;' . $_SESSION['sukces'] . '&lt;/div&gt;';
+    unset($_SESSION['sukces']);
+}
+?&gt;&lt;br&gt;
+
+    &lt;a href="register.php"&gt;Zarejestruj się&lt;/a&gt;  
+&lt;/body&gt;
+&lt;/html&gt;
+        </div>
+
+        <div id="login" class="plik">
+            <h2>login.php</h2>
+&lt;?php
+session_start();
+
+$db_host = "localhost";
+$db_user = "root";
+$db_password = "";
+$db_name = "rezerwacja";
+
+$db_connection = new mysqli($db_host, $db_user, $db_password, $db_name);
+
+if ($db_connection-&gt;connect_error) {
+    die("Błąd połączenia z bazą danych: " . $db_connection-&gt;connect_error);
+}
+
+$login = $_POST['login'];
+$haslo = $_POST['haslo'];
+
+$sql = "SELECT * FROM users WHERE login = '$login' AND haslo = '$haslo'";
+$result = $db_connection-&gt;query($sql);
+
+if ($result-&gt;num_rows &gt; 0) {
+    $_SESSION['login'] = $login;
+    header("Location: zarezerwuj.php");
+}
+else {
+    $_SESSION['blad'] = "Nieprawidłowy login lub hasło!";
+    header('Location: index.php');
+}
+
+$db_connection-&gt;close();
+
+?&gt;
+        </div>
+
+        <div id="logout" class="plik">
+            <h2>logout.php</h2>
+&lt;?php
+session_start();
+session_destroy();
+header("Location: index.php");
+?&gt;
+        </div>
+
+        <div id="register" class="plik">
+            <h2>register.php</h2>
+&lt;?php
+session_start();
+?&gt;
+
+&lt;!DOCTYPE html&gt;
+&lt;html lang="pl"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;Zarejestruj sie&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;h1&gt;Zarejestruj sie&lt;/h1&gt;
+    &lt;form action="rejestracja.php" method="post"&gt;
+        &lt;label for="login_n"&gt;Login:&lt;/label&gt;
+        &lt;input type="text" id="login_n" name="login_n"&gt;&lt;br&gt;&lt;br&gt;
+        &lt;label for="haslo_n"&gt;Hasło:&lt;/label&gt;
+        &lt;input type="password" id="haslo_n" name="haslo_n"&gt;&lt;br&gt;&lt;br&gt;
+        &lt;input type="submit" value="Zarejestruj się"&gt;
+    &lt;/form&gt;
+    &lt;?php
+if (isset($_SESSION['blad_n'])) {
+    echo '&lt;div style="color:red"&gt;' . $_SESSION['blad_n'] . '&lt;/div&gt;';
+    unset($_SESSION['blad_n']);
+}
+?&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+        </div>
+
+        <div id="rejestracja" class="plik">
+            <h2>rejestracja.php</h2>
+&lt;?php
+session_start();
+
+$db_host = "localhost";
+$db_user = "root";
+$db_password = "";
+$db_name = "rezerwacja"; // Łączymy się z tą samą bazą co w login.php
+
+$db_connection = new mysqli($db_host, $db_user, $db_password, $db_name);
+
+if ($db_connection-&gt;connect_error) {
+    die("Błąd połączenia: " . $db_connection-&gt;connect_error);
+}
+
+$login = $_POST['login_n'];
+$haslo = $_POST['haslo_n'];
+
+$sql = "INSERT INTO users (login, haslo) VALUES ('$login', '$haslo')";
+
+try {
+    $db_connection-&gt;query($sql);
+    // Jeśli się uda, przekieruj na stronę logowania z sukcesem
+    $_SESSION['sukces'] = "Rejestracja udana! Możesz się zalogować.";
+    header("Location: index.php");
+}
+catch (mysqli_sql_exception $e) {
+    if ($e-&gt;getCode() == 1062) {
+        $_SESSION['blad_n'] = "Taki login jest już zajęty!";
+    }
+    else {
+        $_SESSION['blad_n'] = "Błąd rejestracji: " . $e-&gt;getMessage();
+    }
+    header("Location: register.php");
+}
+
+$db_connection-&gt;close();
+?&gt;
+        </div>
+
+        <div id="zarezerwuj" class="plik">
+            <h2>zarezerwuj.php</h2>
+&lt;?php
+session_start();
+?&gt;
+
+&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;Document&lt;/title&gt;
+    &lt;style&gt;
+        #styl {
+            border: 1px solid black;
+            padding: 10px;
+            margin: 10px;
+            width: 250px;
+            text-align: center;
+        }
+    &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;h1&gt;Zalogowany&lt;/h1&gt;
+    &lt;a href="logout.php"&gt;Wyloguj się&lt;/a&gt;
+
+    &lt;br&gt;&lt;br&gt;
+
+
+    &lt;div id="styl"&gt;
+    &lt;form action="miejsce.php" method="post"&gt;
+        &lt;input type="text" name="imie_r" id="imie_r" placeholder="Podaj swoje imię do rezerwacji"&gt;&lt;br&gt;&lt;br&gt;
+        &lt;input type="text" list="miejsca" name="miejsce_r" id="miejsce_r" placeholder="Wybierz miejsce"&gt;&lt;br&gt;&lt;br&gt;
+        &lt;datalist id="miejsca"&gt;
+            &lt;option value="A1"&gt;
+            &lt;option value="A2"&gt;
+            &lt;option value="A3"&gt;
+            &lt;option value="B1"&gt;
+            &lt;option value="B2"&gt;
+            &lt;option value="B3"&gt;
+            &lt;option value="C1"&gt;
+            &lt;option value="C2"&gt;
+            &lt;option value="C3"&gt;
+        &lt;/datalist&gt;
+        &lt;input type="submit" value="Zarezerwuj"&gt;&lt;br&gt;&lt;br&gt;
+    &lt;/form&gt;
+    &lt;/div&gt;
+
+    &lt;?php
+if (isset($_SESSION['blad11'])) {
+    echo '&lt;div style="color:red"&gt;' . $_SESSION['blad11'] . '&lt;/div&gt;';
+    unset($_SESSION['blad11']);
+}
+
+if (isset($_SESSION['sukces11'])) {
+    echo '&lt;div style="color:green"&gt;' . $_SESSION['sukces11'] . '&lt;/div&gt;';
+    unset($_SESSION['sukces11']);
+}
+?&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+        </div>
+
+        <div id="miejsce" class="plik">
+            <h2>miejsce.php</h2>
+&lt;?php
+session_start();
+
+$db_host = "localhost";
+$db_user = "root";
+$db_password = "";
+$db_name = "miejsca";
+
+$db_connection = new mysqli($db_host, $db_user, $db_password, $db_name);
+
+if ($db_connection-&gt;connect_error) {
+    die("Błąd połączenia z bazą danych: " . $db_connection-&gt;connect_error);
+}
+
+$imie_r = $_POST['imie_r'];
+$miejsce_r = $_POST['miejsce_r'];
+
+$sql = "INSERT INTO rezerwacje (imie_r, miejsce_r) VALUES ('$imie_r', '$miejsce_r')";
+try {
+    $db_connection-&gt;query($sql);
+    $_SESSION['sukces11'] = "Miejsce zarezerwowane!";
+    header("Location: zarezerwuj.php");
+}
+catch (mysqli_sql_exception $e) {
+    if ($e-&gt;getCode() == 1062) {
+        $_SESSION['blad11'] = "To miejsce jest już zajęte!";
+    }
+    else {
+        $_SESSION['blad11'] = "Błąd rezerwacji: " . $e-&gt;getMessage();
+    }
+    header("Location: zarezerwuj.php");
+}
+
+$db_connection-&gt;close();
+
+?&gt;
+        </div>
+
+    </div>
+
+    <script>
+        function pokaz(id) {
+            // Ukryj wszystkie pliki
+            var pliki = document.getElementsByClassName('plik');
+            for (var i = 0; i < pliki.length; i++) {
+                pliki[i].style.display = 'none';
+            }
+            // Ukryj komunikat startowy
+            document.getElementById('start').style.display = 'none';
+            
+            // Pokaż wybrany plik
+            var wybrany = document.getElementById(id);
+            if (wybrany) {
+                wybrany.style.display = 'block';
+            }
+            
+            // Przewiń do góry strony (dla wygody na telefonie)
+            window.scrollTo(0, 0);
+        }
+    </script>
+</body>
+</html>
